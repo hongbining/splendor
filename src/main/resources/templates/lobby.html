@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Splendor Lobby</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding-top: 50px; }
+        #player-list { list-style: none; padding: 0; margin-bottom: 20px; }
+        #player-list li { font-size: 1.1em; margin: 5px; }
+        button { font-size: 1.2em; padding: 10px 20px; cursor: pointer; }
+        button:disabled { cursor: not-allowed; opacity: 0.6; }
+    </style>
+</head>
+<body>
+    <h1>Splendor Game Lobby</h1>
+    <p>플레이어가 2명 이상, 최대 4명까지 모이면 게임을 시작할 수 있습니다.</p>
+
+    <h3>참여한 플레이어 (<span id="player-count">0</span>/4)</h3>
+    <ul id="player-list"></ul>
+
+    <button id="start-btn" type="button" disabled>게임 시작</button>
+
+    <script th:inline="javascript">
+    /*<![CDATA[*/
+        const myPlayerId = /*[[${myPlayerId}]]*/ null;
+        const initialPlayers = /*[[${players}]]*/ [];
+
+        const playerListEl = document.getElementById('player-list');
+        const playerCountEl = document.getElementById('player-count');
+        const startBtn = document.getElementById('start-btn');
+
+        function updateLobbyUI(playerUsernames) {
+            playerListEl.innerHTML = '';
+            playerUsernames.forEach(pid => {
+                const li = document.createElement('li');
+                li.textContent = pid;
+                if (pid === myPlayerId) {
+                    li.textContent += ' (나)';
+                    li.style.fontWeight = 'bold';
+                }
+                playerListEl.appendChild(li);
+            });
+            playerCountEl.textContent = playerUsernames.length;
+
+            const isHost = playerUsernames.length > 0 && playerUsernames[0] === myPlayerId;
+            // 버튼 활성 조건: 2명 이상 4명 이하
+            if (isHost && playerUsernames.length >= 2 && playerUsernames.length <= 4) {
+                startBtn.disabled = false;
+            } else {
+                startBtn.disabled = true;
+            }
+        }
+
+        const WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.hostname + ':8081/ws';
+        const socket = new WebSocket(WS_URL);
+
+        socket.onopen = () => {
+            const joinMessage = { type: 'JOIN_LOBBY', payload: { playerId: myPlayerId } };
+            socket.send(JSON.stringify(joinMessage));
+        };
+
+        socket.onmessage = (event) => {
+            const message = JSON.parse(event.data);
+            if (message.type === 'LOBBY_UPDATE') {
+                updateLobbyUI(message.players);
+            } else if (message.type === 'GAME_CREATED') {
+                window.location.href = `/game/${message.gameId}`;
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateLobbyUI(initialPlayers);
+
+            startBtn.addEventListener('click', () => {
+                // 시작 전 인원수 재검증 (2~4인)
+                const currentCount = playerListEl.children.length;
+                if (currentCount < 2 || currentCount > 4) {
+                    alert('게임은 2명 이상 4명 이하에서만 시작할 수 있습니다.');
+                    return;
+                }
+                const startMessage = { type: 'CREATE_GAME' };
+                socket.send(JSON.stringify(startMessage));
+            });
+        });
+
+    /*]]>*/
+    </script>
+</body>
+</html>

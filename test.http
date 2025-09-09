@@ -1,0 +1,14 @@
+### 1. 새로운 게임 시작하기
+GET http://localhost:8080/start-game
+
+###
+
+### 2. player1이 다른 색 토큰 3개 가져가기
+POST http://localhost:8080/action
+Content-Type: application/json
+
+{
+    "playerId": "player1",
+    "actionType": "TAKE_TOKENS",
+    "tokens": ["DIAMOND", "SAPPHIRE", "EMERALD"]
+}

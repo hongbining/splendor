@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>Splendor - Welcome</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding-top: 50px; }
+        .container { max-width: 400px; margin: auto; }
+        input[type="text"] { width: 80%; padding: 10px; font-size: 1.1em; margin-bottom: 20px; }
+        button { font-size: 1.2em; padding: 10px 20px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>스플렌더에 오신 것을 환영합니다!</h1>
+        <p>사용할 닉네임을 입력하고 로비에 입장하세요.</p>
+        
+        <form action="/lobby" method="get">
+            <input type="text" id="playerId" name="playerId" placeholder="닉네임을 입력하세요" required>
+            <br>
+            <button type="submit">로비 입장</button>
+        </form>
+    </div>
+</body>
+</html>

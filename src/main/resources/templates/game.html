@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:data-my-player-id="${myPlayerId}"
+      th:data-initial-game-state="${initialGameState}"
+      th:data-game-id="${gameId}">
+<head>
+    <meta charset="UTF-8">
+    <title>Splendor Game</title>
+    <link rel="stylesheet" href="/css/game.css">
+</head>
+<body>
+    <div class="game-board">
+        <header class="game-header"><h1>Splendor</h1></header>
+        <main class="main-content">
+            <div class="player-area top" id="opponent-area"><h4>상대 플레이어</h4></div>
+            <div class="center-area">
+                <div class="noble-area" id="noble-area"><h4>귀족 타일</h4></div>
+                <div class="card-field" id="card-field"><h4>개발 카드</h4></div>
+                <div class="token-bank" id="token-bank"><h4>토큰</h4></div>
+            </div>
+            <div class="player-area bottom" id="my-area">
+                <h4>나</h4>
+                <div id="my-info"></div>
+                <div id="actions">
+                    <button id="confirm-take-tokens-btn">선택한 토큰 가져오기</button>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="/js/game.js"></script>
+</body>
+</html>
